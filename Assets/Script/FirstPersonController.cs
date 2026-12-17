@@ -36,9 +36,16 @@ public class FirstPersonController : MonoBehaviour
         float turn = (keyboard.rightArrowKey.isPressed ? 1f : 0f) - (keyboard.leftArrowKey.isPressed ? 1f : 0f);
         transform.Rotate(0f, turn * turnSpeed * Time.deltaTime, 0f);
 
-        // Walk with up and down arrows
-        float z = (keyboard.upArrowKey.isPressed ? 1f : 0f) - (keyboard.downArrowKey.isPressed ? 1f : 0f);
-        Vector3 move = transform.forward * z * moveSpeed;
+        // Walk with W/S or up/down arrows
+        float z = ((keyboard.wKey.isPressed || keyboard.upArrowKey.isPressed) ? 1f : 0f)
+                - ((keyboard.sKey.isPressed || keyboard.downArrowKey.isPressed) ? 1f : 0f);
+
+        // Step sideways with A/D
+        float x = (keyboard.dKey.isPressed ? 1f : 0f) - (keyboard.aKey.isPressed ? 1f : 0f);
+
+        Vector3 dir = transform.forward * z + transform.right * x;
+        if (dir.magnitude > 1f) dir.Normalize();
+        Vector3 move = dir * moveSpeed;
 
         // Gravity
         if (controller.isGrounded && verticalVelocity < 0f) verticalVelocity = -2f;
